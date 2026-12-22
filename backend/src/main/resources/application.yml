@@ -5,7 +5,7 @@ spring:
   application:
     name: civicconnect-platform
   datasource:
-    url: ${DB_URL:jdbc:mysql://localhost:3306/civicconnect?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC}
+    url: ${DB_URL}
     driver-class-name: ${DB_DRIVER:com.mysql.cj.jdbc.Driver}
     username: ${DB_USER:root}
     password: ${DB_PASSWORD:}
