@@ -1,0 +1,42 @@
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: civicconnect-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: ${DB_NAME:-civicconnect}
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD:-CivicDb@2026}
+    ports:
+      - "3306:3306"
+    volumes:
+      - civic_mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${DB_PASSWORD:-CivicDb@2026}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    image: eclipse-temurin:17-jdk
+    container_name: civicconnect-backend
+    working_dir: /app
+    volumes:
+      - ./backend:/app
+      - civic_storage:/app/storage
+    environment:
+      DB_URL: jdbc:mysql://mysql:3306/${DB_NAME:-civicconnect}?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      DB_USER: root
+      DB_PASSWORD: ${DB_PASSWORD:-CivicDb@2026}
+      CIVIC_ADMIN_EMAIL: ${CIVIC_ADMIN_EMAIL:-admin@civicconnect.gov.demo}
+      CIVIC_ADMIN_PASSWORD: ${CIVIC_ADMIN_PASSWORD:-CivicAdmin@2026}
+      CORS_ORIGINS: http://localhost:5173,http://127.0.0.1:5173
+    ports:
+      - "8080:8080"
+    depends_on:
+      mysql:
+        condition: service_healthy
+    command: ["java", "-jar", "target/civicconnect-backend-1.0.0.jar"]
+
+volumes:
+  civic_mysql_data:
+  civic_storage:
